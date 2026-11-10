@@ -56,16 +56,20 @@ Three independent implementations — **sharing no code** — agree byte for byt
 
 | Ecosystem | Package | Notes |
 | :-- | :-- | :-- |
-| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; v1.3.1, zero dependencies (default build), `#![forbid(unsafe_code)]` |
+| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; v1.3.2 (the vector re-anchoring release — no code change), zero dependencies (default build), `#![forbid(unsafe_code)]` |
 | PyPI | [`rttp`](https://pypi.org/project/rttp/) | Python reference implementation; `pip install rttp` |
 | npm | [`@aicent/rttp`](https://www.npmjs.com/package/@aicent/rttp) | JavaScript independent implementation |
+| crates.io | [`iqa-org`](https://crates.io/crates/iqa-org) | Rust; v1.3.2, zero dependencies (default build), `#![forbid(unsafe_code)]` |
+| PyPI | [`iqa-org`](https://pypi.org/project/iqa-org/) | Python reference implementation; `pip install iqa-org` |
+| npm | [`@aicent/iqa`](https://www.npmjs.com/package/@aicent/iqa) | JavaScript independent implementation |
 
-Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. Where an implementation and a specification disagree, **the specification wins**.
+Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.3.2** releases every vector cites the combined Internet-Draft (revision -02) directly; the replays are byte-identical to the previous release. Where an implementation and a specification disagree, **the specification wins**.
 
 ### Conformance and sealed records
 
 - [`Aicent-Stack/conformance`](https://github.com/Aicent-Stack/conformance) — runners and **sealed, byte-replayable run reports** for the LFDT [Agent-Authority-Conformance](https://lf-decentralized-trust-labs.github.io/labs/approved/agent-authority-conformance.html) lab: the lease-revocation-axes family (revisions 2 and 3, author-produced records, independently reproduced on 2026-10-29), two merged vector families of our own authorship ([aicent-grant-ref](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/210), [aicent-lease-boundary](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/212)), and an independently produced run of the AAE family ([PR #215](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/215)) — each record sealed and addressable.
 - Sealed records resolve through the public resolvers: `rttp://…` → [rttp.com/open/](https://rttp.com/open/) · `iqa://…` → [iqa.org/open/](https://iqa.org/open/).
+- [`Aicent-Stack/azuli`](https://github.com/Aicent-Stack/azuli) — the sealed-records vault: a public, content-addressed mirror of the published sealed artifacts (release bundles, frozen pages, runner records). The canonical records live at iqa.org / rttp.com; the vault points at them and never replaces them.
 - [`Aicent-Stack/interchange`](https://github.com/Aicent-Stack/interchange) — field mappings and common formats **co-drafted with external implementers**; one folder per collaboration, no party's brand in any name.
 - [`Aicent-Stack/iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) — IQA attestation primitives as MCP tools: derived intent addressing + AE-128 envelope verification. Offline, fail-closed, stateless.
 
