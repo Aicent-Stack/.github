@@ -10,8 +10,8 @@
 
 **`rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins.**
 
-- **Specification**: [`draft-li-rttp-iqa-addressing`](https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/) — revision -04 (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), Independent Submission, under ISE review. An Internet-Draft is a working document; it is not an IETF standard and carries no IETF endorsement. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot.
-- **Sites**: [rttp.com](https://rttp.com) · [iqa.org](https://iqa.org) · [blog.aicent.com](https://blog.aicent.com) · [aicent-docs](https://github.com/Aicent-Stack/aicent-docs) (curated article index)
+- **Specification**: [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), Informational / Independent Submission, ISE `Submission Received`. An Internet-Draft is a working document; it is not an IETF standard and carries no IETF endorsement. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot.
+- **Sites**: [rttp.com](https://rttp.com) · [iqa.org](https://iqa.org) ([reviewer brief](https://iqa.org/brief/) · [downloads/#scenarios](https://iqa.org/downloads/#scenarios)) · [azuli.com](https://azuli.com/) · [zcmk.com](https://zcmk.com/) · [blog.aicent.com](https://blog.aicent.com) · [aicent-docs](https://github.com/Aicent-Stack/aicent-docs) (curated article index)
 
 ### Active repositories
 
@@ -21,8 +21,8 @@
 | [`iqa-org`](https://github.com/Aicent-Stack/iqa-org) | attestation standing and envelopes, Rust implementation |
 | [`iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) | the primitives as MCP tools — offline, fail-closed, stateless |
 | [`conformance`](https://github.com/Aicent-Stack/conformance) | sealed, byte-replayable conformance run records and merged vector families; report pages at [iqa.org/conformance/](https://iqa.org/conformance/) |
-| [`interchange`](https://github.com/Aicent-Stack/interchange) | multi-party interchange work, co-drafted with external implementers |
-| [`azuli`](https://github.com/Aicent-Stack/azuli) | open root verification station and append-only mirror of sealed records: five public Organ Authorization credentials, 303 release records, 181 blog seals, no private key |
+| [`interchange`](https://github.com/Aicent-Stack/interchange) | multi-party interchange work, co-drafted with external implementers |
+| [`azuli`](https://github.com/Aicent-Stack/azuli) | open root verification station and append-only mirror of sealed records: 12 public Organ Authorization credentials, 334 release records, 194 blog seals, no private key (canonical ledgers live at iqa.org / rttp.com) |
 | [`aicent-docs`](https://github.com/Aicent-Stack/aicent-docs) | the curated article index — 78 pointers into the reading line, never mirrored |
 | [`manifesto`](https://github.com/Aicent-Stack/manifesto) | the founding text — narrative frozen, pointer page |
 
@@ -34,7 +34,7 @@ The two pillars are the horizontal base: `rttp://` derives an address and states
 
 | scenario | status | scope | what is declared | public entry |
 | :-- | :-- | :-- | :-- | :-- |
-| AZULI | LIVE | root directory | five public credentials, one offline verifier | [azuli.com](https://azuli.com/) · [verify](https://azuli.com/verify) · [materials](https://azuli.com/materials/index.json) |
+| AZULI | LIVE | root directory | 12 public credentials, one offline verifier | [azuli.com](https://azuli.com/) · [verify](https://azuli.com/verify) · [materials](https://azuli.com/materials/index.json) |
 | Aicent Compute | LIVE | platform receipt | per-task metered inference, including $0 failure receipts | [compute.aicent.com](https://compute.aicent.com/) · [verify](https://compute.aicent.com/verify/) |
 | Carbon footprint | LIVE | `meter/*` | a carbon calculation result signed by a scoped key | [tanzuji.com/Demo/](https://tanzuji.com/Demo/) · [verify](https://demo.tanzuji.com/meter/verify.php) |
 | GTIOT | LIVE | `robot/*` | one machine's dynamic state declaration | [robot.gtiot.com](https://robot.gtiot.com/) · [verify](https://robot.gtiot.com/verify) |
@@ -43,9 +43,9 @@ The two pillars are the horizontal base: `rttp://` derives an address and states
 | CMTN | LIVE | `cmtn/*` | which organ hosts a tenant's attestations, the boundary and validity | [cmtn.com/seal/](https://cmtn.com/seal/) · [verify](https://cmtn.com/seal/verify) |
 | tanzuji.org | LIVE | `tanzuji-org/*` | the standard reference and method version behind a calculation | [tanzuji.org/seal/](https://tanzuji.org/seal/) · [verify](https://tanzuji.org/seal/verify) |
 | SASCAR | PLANNED | — | sealed evidence for a vehicle state change | [sascar.com](https://sascar.com/) — direction only, no live deployment and no receipt exists yet |
-| ZCMK | PLANNED | — | a sealed clearing record for compute settlement | [zcmk.com](https://zcmk.com/) — direction only, no live deployment and no receipt exists yet |
+| ZCMK | LIVE | `zcmk/*` | a clearing anchor whose event label derives from two independently published commitment halves, bound to two scene-side anchored receipts by shared `event_id` and mutual canonical digest embedding | [zcmk.com](https://zcmk.com/) · [seal](https://zcmk.com/seal/) · [verify](https://zcmk.com/seal/verify) |
 
-The full index, including the declared directions and the boundary wording, is at [iqa.org/landings/](https://iqa.org/landings/). Each scene's own verifier remains canonical; [AZULI](https://azuli.com/verify) is a convenience layer that recomputes any scoped receipt from public bytes, without signing, grading, or callbacks. No entry above claims standardization, adoption, or joint ownership.
+The full index, including the declared directions and the boundary wording, is at [iqa.org/landings/](https://iqa.org/landings/) (status refreshed 2026-12-26); public-side scenario packages are listed at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Each scene's own verifier remains canonical. **Azuli** and **ZCMK** are parallel horizontal layers: Azuli is the open root verification and credential directory, recomputing any scoped receipt from public bytes without signing, grading, or callbacks; ZCMK is the bilateral-anchor clearing evidence layer (`zcmk/*`, scoped key `zcmk-2026-12-26-01`), not a signing or grading authority over other scenes. No entry above claims standardization, adoption, or joint ownership.
 
 ## The early narrative — frozen as published
 
