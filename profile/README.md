@@ -16,19 +16,20 @@ RTTP answers *where an agent is reachable* and *until when that answer holds*. A
 rttp://<intent>.<pillar>.<root>/<action>
 ```
 
-- The route shard is `SHA-256(ASCII(canonical_authority))[:16]` — pure computation, no registry, no resolver, no network round-trip.
+- The route shard is `SHA-256(ASCII(canonical_authority))[:16]` — pure computation over the canonical authority, with no registry, no resolver, no network round-trip. Intent is carried in the address and in the signed claim, not in the authority (I-D -04 §4.4, §7.1).
 - Names are hashes; **attestation vouches**. The scheme never asserts who is trustworthy — it makes claims *checkable*.
 - Malformed input is **rejected, not normalized**: a case variant is a different string, not a spelling difference. No fallback transport, no `rttps`.
-- The wire format is a fixed **128-byte pulse header** (`PulseHeader128`), extension-block backward compatible.
+- The wire format is a fixed **128-byte pulse header** (`PulseHeader128`), extension-block backward compatible (I-D -04 §7.1).
 
 ### IQA — Identity Quality Assurance (WHETHER)
 
 IQA answers *whether a claim is currently trustworthy*. It carries signed, **leased** state in a fixed-layout envelope:
 
-- **AE-128 envelope**: a 128-byte, fully specified frame — algorithm, lease expiry, shard, attestation, organ, nonce, standing.
+- **AE-128 envelope**: a 128-byte, fully specified frame — algorithm, lease expiry, shard, attestation, organ, nonce, standing (I-D -04 §7.2, test vector §7.2.1).
 - **Standing is a closed set** carried in one octet; verdicts are **organ-relative and do not transfer**.
 - **Offline by construction**: a verifier needs only the envelope bytes — no key directory, no issuer, no callback. Expired is answered as expired, **fail closed**.
-- Leases make trust *temporal*: freshness is part of the artifact, not a side-channel promise.
+- Leases make trust *temporal*: freshness is carried in-band in `lease_expiry` and checked against the verifier's own clock; **null is not the same as omission**, and an omitted member is invalid (I-D -04 §6.1, §8.2).
+- **Sealed records** separate the two axes: the lease axis asks whether an answer is current at the moment of use, while the evidence axis asks whether an archived record is an authentic, unaltered artifact of an event that occurred. A sealed record's `lease_expiry` records the instant of sealing, never a freshness window, and the live-lease rejection of §7.2 step (2) is not applied to it; an expired lease never falsifies a sealed record while its signing-epoch public material is available (I-D -04 §6.5, §8.2.1).
 
 The two are deliberately separate: derivation is not identity, and a proof of identity is not an authorization. Conflating them is the design error this line exists to prevent.
 
@@ -40,12 +41,14 @@ The two are deliberately separate: derivation is not identity, and a proof of id
 
 | Item | Status |
 | :-- | :-- |
-| `rttp://` URI scheme | **registered** — IANA "URI Schemes" registry, Provisional, **CRI 27** (2026-09-22), submitted under RFC 7595 |
-| `iqa://` URI scheme | **registered** — IANA "URI Schemes" registry, Provisional, **CRI 28** (2026-10-13) |
-| Combined Internet-Draft | [`draft-li-rttp-iqa-addressing`](https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/) — revision **-03** (2026-11-21, 44 pp.): both schemes, the trust lease, the two 128-octet wire formats, and the refusal vocabulary in one document (informational), **under ISE review** |
-| Wire formats | `PulseHeader128` (rttp) and the AE-128 attestation envelope (iqa) — both now specified normatively in I-D -03 §7; layout frozen and vector-tested |
-| Trust lease | freshness carried in-band, checked against the verifier's own clock, offline (I-D -03 §6; current deployments use 120 seconds) |
-| Refusal vocabulary | closed five-value set with grant references (I-D -03 §8); fail-closed everywhere |
+| `rttp://` URI scheme | **submitted · Provisional · under review** — IANA "URI Schemes" registry, **CRI 27** (2026-09-22), submitted under RFC 7595 |
+| `iqa://` URI scheme | **submitted · Provisional · under review** — IANA "URI Schemes" registry, **CRI 28** (2026-10-13) |
+| Combined Internet-Draft | [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) — posted 2026-12-20 (54 pp.), **Informational / Independent Submission**, ISE `Submission Received`; adds scoped seal keys, the Organ Authorization credential and sealed records to the two schemes, the trust lease, the two 128-octet wire formats and the refusal vocabulary. Not an IETF standard, not endorsed by the IETF, and not agreed text of any working group |
+| Wire formats | `PulseHeader128` (rttp) and the AE-128 attestation envelope (iqa) — specified normatively in I-D -04 §7; layout frozen and vector-tested |
+| Trust lease | freshness carried in-band, checked against the verifier's own clock, offline (I-D -04 §6.1; current deployments use 120 seconds) |
+| Sealed records | live lease axis and archived evidence axis kept separate; offline verification while signing-epoch public material is available (I-D -04 §6.5, §8.2.1) |
+| Scoped seal keys | a root seal authority MAY issue a scoped signing capability bound to a closed-set organ role, a subject class or address prefix, a validity window and a root-epoch serial; root retains the root private key, revocation authority and the closed refusal vocabulary (I-D -04 §8.2.1, §8.2.2) |
+| Refusal vocabulary | closed set with grant references (I-D -04 §8.1); fail-closed everywhere, verifiers MUST NOT supply a missing field by assumption |
 | Seal envelope | Ed25519, self-certifying (`AID = SHA-256(public key)`), `ts`/`nonce` inside the signature, 120-second freshness — draft spec, feature-gated |
 
 ---
@@ -56,26 +59,38 @@ Three independent implementations — **sharing no code** — agree byte for byt
 
 | Ecosystem | Package | Notes |
 | :-- | :-- | :-- |
-| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; v1.3.2 (the vector re-anchoring release — no code change), zero dependencies (default build), `#![forbid(unsafe_code)]` |
-| PyPI | [`rttp`](https://pypi.org/project/rttp/) | Python reference implementation; `pip install rttp` |
-| npm | [`@aicent/rttp`](https://www.npmjs.com/package/@aicent/rttp) | JavaScript independent implementation |
+| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; v1.3.2, zero dependencies (default build), `#![forbid(unsafe_code)]` |
+| PyPI | [`rttp`](https://pypi.org/project/rttp/) | Python reference implementation; v1.3.2, `pip install rttp` |
+| npm | [`@aicent/rttp`](https://www.npmjs.com/package/@aicent/rttp) | JavaScript independent implementation; v1.3.2 |
 | crates.io | [`iqa-org`](https://crates.io/crates/iqa-org) | Rust; v1.3.2, zero dependencies (default build), `#![forbid(unsafe_code)]` |
-| PyPI | [`iqa-org`](https://pypi.org/project/iqa-org/) | Python reference implementation; `pip install iqa-org` |
-| npm | [`@aicent/iqa`](https://www.npmjs.com/package/@aicent/iqa) | JavaScript independent implementation |
+| PyPI | [`iqa-org`](https://pypi.org/project/iqa-org/) | Python reference implementation; v1.3.2, `pip install iqa-org` |
+| npm | [`@aicent/iqa`](https://www.npmjs.com/package/@aicent/iqa) | JavaScript independent implementation; v1.3.2 |
+| crates.io | [`iqa-mcp`](https://crates.io/crates/iqa-mcp) | MCP tools over the IQA primitives; v1.0.3 |
 
-Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.3.2** releases every vector cites the combined Internet-Draft directly (revision -02 at release time; revision -03 preserves section numbering, keeping every citation valid); the replays are byte-identical to the previous release. Where an implementation and a specification disagree, **the specification wins**.
+Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.3.2** releases every vector cites the combined Internet-Draft directly (revision -02 at release time; -03 and -04 preserve section numbering, keeping every citation valid); the replays are byte-identical to the previous release. Where an implementation and a specification disagree, **the specification wins**.
 
 ### Conformance and sealed records
 
-- [`Aicent-Stack/conformance`](https://github.com/Aicent-Stack/conformance) — runners and **sealed, byte-replayable run reports** for the LFDT [Agent-Authority-Conformance](https://lf-decentralized-trust-labs.github.io/labs/approved/agent-authority-conformance.html) lab: the lease-revocation-axes family (revisions 2 and 3, author-produced records, independently reproduced on 2026-10-29), five merged vector families of our own authorship ([aicent-grant-ref](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-grant-ref), [aicent-lease-boundary](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-lease-boundary), [aicent-ae128-fail-closed](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-ae128-fail-closed), [aicent-pulse-header](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-pulse-header), [aicent-route-shard](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-route-shard); one further family, aicent-uri-grammar, filed as an open candidate [PR #223](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/223)), an independently produced run of the AAE family ([PR #215](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/215)), an independent runner over the ICAM candidate ([PR #218](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/218), merged), and a pipeline replay of an external reading merged into the lab mainline ([PR #234](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/234)) — each record sealed and addressable.
+- [`Aicent-Stack/conformance`](https://github.com/Aicent-Stack/conformance) — runners and **sealed, byte-replayable run reports** for the LFDT [Agent-Authority-Conformance](https://lf-decentralized-trust-labs.github.io/labs/approved/agent-authority-conformance.html) lab: seven candidate families, 160/160 cases agree and 107/107 mutants killed in [`family-runner/run-output.json`](https://github.com/Aicent-Stack/conformance/blob/main/family-runner/run-output.json), with CI green. Six families are merged into the lab mainline ([aicent-grant-ref](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-grant-ref), [aicent-lease-boundary](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-lease-boundary), [aicent-ae128-fail-closed](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-ae128-fail-closed), [aicent-pulse-header](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-pulse-header), [aicent-uri-grammar](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-uri-grammar), [aicent-route-shard](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/tree/main/candidates/aicent-route-shard)); the seventh, `aicent-scoped-seal-key` anchored to -04 §8.2.1/§8.2.2/§6.5, is an open candidate [PR #303](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/303) under maintainer review. Earlier records include the lease-revocation-axes family (revisions 2 and 3, author-produced records, independently reproduced on 2026-10-29), an independently produced run of the AAE family ([PR #215](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/215)), an independent runner over the ICAM candidate ([PR #218](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/218), merged), and a pipeline replay of an external reading merged into the lab mainline ([PR #234](https://github.com/Agent-Authority-Conformance/aps-conformance-suite/pull/234)) — each record sealed and addressable. Runs are attributed per layer; a merged family is not an end-to-end verification or a family-level verdict, and no candidate is described as admitted, accepted, validated or certified by the lab.
 - Sealed records resolve through the public resolvers: `rttp://…` → [rttp.com/open/](https://rttp.com/open/) · `iqa://…` → [iqa.org/open/](https://iqa.org/open/).
-- [`Aicent-Stack/azuli`](https://github.com/Aicent-Stack/azuli) — the sealed-records vault: a public, content-addressed mirror of the published sealed artifacts (release bundles, frozen pages, runner records). The canonical records live at iqa.org / rttp.com; the vault points at them and never replaces them.
+- [`Aicent-Stack/azuli`](https://github.com/Aicent-Stack/azuli) — the sealed-records vault: the canonical open verification and credential-directory layer (`azuli.com`), plus an append-only mirror of `ledger/release-attestations.json` and `ledger/blog-seals.json`. Azuli recomputes and publishes credentials; it does not sign, grade or hold root authority. The canonical records live at iqa.org / rttp.com; the vault points at them and never replaces them.
 - [`Aicent-Stack/interchange`](https://github.com/Aicent-Stack/interchange) — field mappings and common formats **co-drafted with external implementers**; one folder per collaboration, no party's brand in any name.
 - [`Aicent-Stack/iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) — IQA attestation primitives as MCP tools: derived intent addressing + AE-128 envelope verification. Offline, fail-closed, stateless.
+- [`Aicent-Stack/compute`](https://github.com/Aicent-Stack/compute) — Aicent Compute, the commercial settlement floor implementing the scoped-key and sealed-record semantics of -04 against real settlement traffic.
+
+### Horizontal layers and live scenarios
+
+Two parallel horizontal layers sit above the dual pillar: **Azuli** (open verification and credential directory) and **ZCMK** (horizontal bilateral-anchor clearing evidence, `zcmk/*`, with its own independent scoped key and public-material offline verifier at `zcmk.com/seal/verify`). Neither signs on behalf of the other.
+
+Vertical LIVE scenarios — GTIOT, RPKI, CMTN, tanzuji.org, tanzuji-org, ZCMK and others — are indexed at [iqa.org/landings/](https://iqa.org/landings/), with their sealed public-side demonstration packages at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Every scenario uses its own `xxx/*` scoped credential and publishes an offline verification path; no private key, signing-host code or production signing authority is published.
+
+### External citations
+
+Another active individual Internet-Draft, [`draft-marinonimoretto-verification-lease-02`](https://datatracker.ietf.org/doc/html/draft-marinonimoretto-verification-lease-02) (25 December 2026, Informational / Independent), cites `-04` §6.1 and §6.5 with full attribution in its Appendix C and References. It is recorded here as a third-party citation and reading check, not as endorsement, adoption, standardization or joint ownership of either document.
 
 ### Sites
 
-**[rttp.com](https://rttp.com)** — RTTP scheme, frame, resolver · **[iqa.org](https://iqa.org)** — IQA envelopes, conformance reports, sealed artifacts · **[blog.aicent.com](https://blog.aicent.com)** — design notes and readings, bilingual.
+**[rttp.com](https://rttp.com)** — RTTP scheme, frame, resolver · **[iqa.org](https://iqa.org)** — IQA envelopes, conformance reports, sealed artifacts, [reviewer brief](https://iqa.org/brief/) · **[azuli.com](https://azuli.com)** — open verification and credential directory · **[zcmk.com](https://zcmk.com)** — horizontal clearing evidence · **[blog.aicent.com](https://blog.aicent.com)** — design notes and readings, bilingual.
 
 **[Aicent-Stack/aicent-docs](https://github.com/Aicent-Stack/aicent-docs)** — the curated index of the reading line: every article filed and pointed, never mirrored.
 
@@ -89,16 +104,17 @@ Every package ships the vectors and replays them locally: positive URIs, fail-cl
 | No confidentiality | Signing is not encryption. |
 | No reputation marketplace | Standing is leased state in an envelope, not a score to trade. |
 | No registry to trust | Addresses are derived; verification is offline; there is nothing to phone home to. |
+| No self-service platform | The official `iqa://` root onboarding and long-term maintenance is the one service line; open specifications and reference artifacts are free to use. |
 
 ---
 
 ### Live repositories
 
-[`rttp`](https://github.com/Aicent-Stack/rttp) (Rust crate) · [`iqa-org`](https://github.com/Aicent-Stack/iqa-org) (Rust crate) · [`conformance`](https://github.com/Aicent-Stack/conformance) · [`interchange`](https://github.com/Aicent-Stack/interchange) · [`iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) · [`aicent-docs`](https://github.com/Aicent-Stack/aicent-docs) (curated article index) · [`manifesto`](https://github.com/Aicent-Stack/manifesto) (founding text, narrative frozen)
+[`rttp`](https://github.com/Aicent-Stack/rttp) (Rust crate) · [`iqa-org`](https://github.com/Aicent-Stack/iqa-org) (Rust crate) · [`conformance`](https://github.com/Aicent-Stack/conformance) · [`azuli`](https://github.com/Aicent-Stack/azuli) · [`compute`](https://github.com/Aicent-Stack/compute) · [`interchange`](https://github.com/Aicent-Stack/interchange) · [`iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) · [`aicent-docs`](https://github.com/Aicent-Stack/aicent-docs) (curated article index) · [`manifesto`](https://github.com/Aicent-Stack/manifesto) (founding text, narrative frozen)
 
 ## Frozen archives
 
-The repositories below preserve the earlier (2026-04/05) architecture exploration published under the original Aicent Stack narrative (v1.2.x–v1.3.0). They are **unmaintained and kept for provenance**; the protocol mainline above does not depend on them. Each carries a status banner at the top of its README.
+The repositories below preserve the earlier (2026-04/05) architecture exploration published under the original Aicent Stack narrative (v1.2.x–v1.3.0) in their root trees. They are **unmaintained as historical designs and kept for provenance**; the protocol mainline above does not depend on them. Each carries a status banner at the top of its README. Where a repository also carries a current LIVE scenario package, that content lives in its own versioned directory (`V1.2.6/...` or `release/`) alongside the preserved root archive — never by rewriting the root files. The live scenario index is [iqa.org/landings/](https://iqa.org/landings/).
 
 | Repository | Layer explored |
 | :-- | :-- |
