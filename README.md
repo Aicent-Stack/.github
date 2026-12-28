@@ -11,6 +11,13 @@
 **`rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins.**
 
 - **Specification**: [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), Informational / Independent Submission, ISE `Submission Received`. An Internet-Draft is a working document; it is not an IETF standard and carries no IETF endorsement. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot.
+- **1.4.0 release (2026-12-28)**: `rttp` and `iqa-org` at 1.4.0 across PyPI, npm
+  and crates.io (three registries × two packages, six byte-verified artifacts),
+  aligned to draft-04 with no wire or vector byte change; source trees at
+  [`rttp/URI/V1.4.0`](https://github.com/Aicent-Stack/rttp/tree/main/URI/V1.4.0)
+  and [`iqa-org/URI/V1.4.0`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0),
+  signed bytes at [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages).
+  `iqa-mcp` remains 1.0.3.
 - **Sites**: [rttp.com](https://rttp.com) · [iqa.org](https://iqa.org) ([reviewer brief](https://iqa.org/brief/) · [downloads/#scenarios](https://iqa.org/downloads/#scenarios)) · [azuli.com](https://azuli.com/) · [zcmk.com](https://zcmk.com/) · [blog.aicent.com](https://blog.aicent.com) · [aicent-docs](https://github.com/Aicent-Stack/aicent-docs) (curated article index)
 
 ### Active repositories
@@ -22,7 +29,7 @@
 | [`iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) | the primitives as MCP tools — offline, fail-closed, stateless |
 | [`conformance`](https://github.com/Aicent-Stack/conformance) | sealed, byte-replayable conformance run records and merged vector families; report pages at [iqa.org/conformance/](https://iqa.org/conformance/) |
 | [`interchange`](https://github.com/Aicent-Stack/interchange) | multi-party interchange work, co-drafted with external implementers |
-| [`azuli`](https://github.com/Aicent-Stack/azuli) | open root verification station and append-only mirror of sealed records: 12 public Organ Authorization credentials, 334 release records, 194 blog seals, no private key (canonical ledgers live at iqa.org / rttp.com) |
+| [`azuli`](https://github.com/Aicent-Stack/azuli) | open root verification station and append-only mirror of sealed records: 14 public Organ Authorization credentials, 389 release records, 196 blog seals, no private key (canonical ledgers live at iqa.org / rttp.com) |
 | [`aicent-docs`](https://github.com/Aicent-Stack/aicent-docs) | the curated article index — 78 pointers into the reading line, never mirrored |
 | [`manifesto`](https://github.com/Aicent-Stack/manifesto) | the founding text — narrative frozen, pointer page |
 

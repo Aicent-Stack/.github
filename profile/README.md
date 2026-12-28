@@ -59,15 +59,23 @@ Three independent implementations — **sharing no code** — agree byte for byt
 
 | Ecosystem | Package | Notes |
 | :-- | :-- | :-- |
-| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; v1.3.2, zero dependencies (default build), `#![forbid(unsafe_code)]` |
-| PyPI | [`rttp`](https://pypi.org/project/rttp/) | Python reference implementation; v1.3.2, `pip install rttp` |
-| npm | [`@aicent/rttp`](https://www.npmjs.com/package/@aicent/rttp) | JavaScript independent implementation; v1.3.2 |
-| crates.io | [`iqa-org`](https://crates.io/crates/iqa-org) | Rust; v1.3.2, zero dependencies (default build), `#![forbid(unsafe_code)]` |
-| PyPI | [`iqa-org`](https://pypi.org/project/iqa-org/) | Python reference implementation; v1.3.2, `pip install iqa-org` |
-| npm | [`@aicent/iqa`](https://www.npmjs.com/package/@aicent/iqa) | JavaScript independent implementation; v1.3.2 |
+| crates.io | [`rttp`](https://crates.io/crates/rttp) | Rust; 1.4.0, zero dependencies (default build), `#![forbid(unsafe_code)]` |
+| PyPI | [`rttp`](https://pypi.org/project/rttp/) | Python reference implementation; 1.4.0, `pip install rttp` |
+| npm | [`@aicent/rttp`](https://www.npmjs.com/package/@aicent/rttp) | JavaScript independent implementation; 1.4.0 |
+| crates.io | [`iqa-org`](https://crates.io/crates/iqa-org) | Rust; 1.4.0, zero dependencies (default build), `#![forbid(unsafe_code)]` |
+| PyPI | [`iqa-org`](https://pypi.org/project/iqa-org/) | Python reference implementation; 1.4.0, `pip install iqa-org` |
+| npm | [`@aicent/iqa`](https://www.npmjs.com/package/@aicent/iqa) | JavaScript independent implementation; 1.4.0 |
 | crates.io | [`iqa-mcp`](https://crates.io/crates/iqa-mcp) | MCP tools over the IQA primitives; v1.0.3 |
 
-Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.3.2** releases every vector cites the combined Internet-Draft directly (revision -02 at release time; -03 and -04 preserve section numbering, keeping every citation valid); the replays are byte-identical to the previous release. Where an implementation and a specification disagree, **the specification wins**.
+Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.4.0** releases the scheme-text reading and published vector references
+are aligned with revision -04 (no wire or vector byte change from 1.3.x); the frozen
+35-vector package corpus and draft-04 family conformance
+(<https://iqa.org/conformance/>) are distinct and complementary. Every 1.4.0 artifact
+is byte-verified at [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages),
+with source trees archived at `URI/V1.4.0/` in
+[`rttp`](https://github.com/Aicent-Stack/rttp/tree/main/URI/V1.4.0) and
+[`iqa-org`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0).
+Where an implementation and a specification disagree, **the specification wins**.
 
 ### Conformance and sealed records
 
