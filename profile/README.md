@@ -16,20 +16,20 @@ RTTP answers *where an agent is reachable* and *until when that answer holds*. A
 rttp://<intent>.<pillar>.<root>/<action>
 ```
 
-- The route shard is `SHA-256(ASCII(canonical_authority))[:16]` — pure computation over the canonical authority, with no registry, no resolver, no network round-trip. Intent is carried in the address and in the signed claim, not in the authority (I-D -04 §4.4, §7.1).
+- The route shard is `SHA-256(ASCII(canonical_authority))[:16]` — pure computation over the canonical authority, with no registry, no resolver, no network round-trip. Intent is carried in the address and in the signed claim, not in the authority (I-D -05 §4.4, §7.1).
 - Names are hashes; **attestation vouches**. The scheme never asserts who is trustworthy — it makes claims *checkable*.
 - Malformed input is **rejected, not normalized**: a case variant is a different string, not a spelling difference. No fallback transport, no `rttps`.
-- The wire format is a fixed **128-byte pulse header** (`PulseHeader128`), extension-block backward compatible (I-D -04 §7.1).
+- The wire format is a fixed **128-byte pulse header** (`PulseHeader128`), extension-block backward compatible (I-D -05 §7.1).
 
 ### IQA — Identity Quality Assurance (WHETHER)
 
 IQA answers *whether a claim is currently trustworthy*. It carries signed, **leased** state in a fixed-layout envelope:
 
-- **AE-128 envelope**: a 128-byte, fully specified frame — algorithm, lease expiry, shard, attestation, organ, nonce, standing (I-D -04 §7.2, test vector §7.2.1).
+- **AE-128 envelope**: a 128-byte, fully specified frame — algorithm, lease expiry, shard, attestation, organ, nonce, standing (I-D -05 §7.2, test vector §7.2.1).
 - **Standing is a closed set** carried in one octet; verdicts are **organ-relative and do not transfer**.
 - **Offline by construction**: a verifier needs only the envelope bytes — no key directory, no issuer, no callback. Expired is answered as expired, **fail closed**.
-- Leases make trust *temporal*: freshness is carried in-band in `lease_expiry` and checked against the verifier's own clock; **null is not the same as omission**, and an omitted member is invalid (I-D -04 §6.1, §8.2).
-- **Sealed records** separate the two axes: the lease axis asks whether an answer is current at the moment of use, while the evidence axis asks whether an archived record is an authentic, unaltered artifact of an event that occurred. A sealed record's `lease_expiry` records the instant of sealing, never a freshness window, and the live-lease rejection of §7.2 step (2) is not applied to it; an expired lease never falsifies a sealed record while its signing-epoch public material is available (I-D -04 §6.5, §8.2.1).
+- Leases make trust *temporal*: freshness is carried in-band in `lease_expiry` and checked against the verifier's own clock; **null is not the same as omission**, and an omitted member is invalid (I-D -05 §6.1, §8.2).
+- **Sealed records** separate the two axes: the lease axis asks whether an answer is current at the moment of use, while the evidence axis asks whether an archived record is an authentic, unaltered artifact of an event that occurred. A sealed record's `lease_expiry` records the instant of sealing, never a freshness window, and the live-lease rejection of §7.2 step (2) is not applied to it; an expired lease never falsifies a sealed record while its signing-epoch public material is available (I-D -05 §6.5, §8.2.1).
 
 The two are deliberately separate: derivation is not identity, and a proof of identity is not an authorization. Conflating them is the design error this line exists to prevent.
 
@@ -41,14 +41,14 @@ The two are deliberately separate: derivation is not identity, and a proof of id
 
 | Item | Status |
 | :-- | :-- |
-| `rttp://` URI scheme | **submitted · Provisional · under review** — IANA "URI Schemes" registry, **CRI 27** (2026-09-22), submitted under RFC 7595 |
-| `iqa://` URI scheme | **submitted · Provisional · under review** — IANA "URI Schemes" registry, **CRI 28** (2026-10-13) |
-| Combined Internet-Draft | [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) — posted 2026-12-20 (54 pp.), **Informational / Independent Submission**, ISE `Submission Received`; adds scoped seal keys, the Organ Authorization credential and sealed records to the two schemes, the trust lease, the two 128-octet wire formats and the refusal vocabulary. Not an IETF standard, not endorsed by the IETF, and not agreed text of any working group |
-| Wire formats | `PulseHeader128` (rttp) and the AE-128 attestation envelope (iqa) — specified normatively in I-D -04 §7; layout frozen and vector-tested |
-| Trust lease | freshness carried in-band, checked against the verifier's own clock, offline (I-D -04 §6.1; current deployments use 120 seconds) |
-| Sealed records | live lease axis and archived evidence axis kept separate; offline verification while signing-epoch public material is available (I-D -04 §6.5, §8.2.1) |
-| Scoped seal keys | a root seal authority MAY issue a scoped signing capability bound to a closed-set organ role, a subject class or address prefix, a validity window and a root-epoch serial; root retains the root private key, revocation authority and the closed refusal vocabulary (I-D -04 §8.2.1, §8.2.2) |
-| Refusal vocabulary | closed set with grant references (I-D -04 §8.1); fail-closed everywhere, verifiers MUST NOT supply a missing field by assumption |
+| `rttp://` URI scheme | **IANA Provisional CRI 27** |
+| `iqa://` URI scheme | **IANA Provisional CRI 28** |
+| Combined Internet-Draft | [`draft-li-rttp-iqa-addressing-05`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-05) — posted 2027-01-01 (64 pp., TXT sha256 `6f73d08dedc2f6918d59723b323049503b316bf193798f500a5640a8b421f19a`), **Informational / Independent Submission**, ISE `Submission Received`; clarifies the shared addressing model (ROUTE_SHARD / IQA_ROUTE, the 16-octet intent_shard as the paired rttp ROUTE_SHARD, opaque 8-hex labels, percent-encoded rejection, default local standing read, scoped-key-serial revoke subject), sealed records, scoped seal keys and refusal conditions, with no wire or vector byte change. Not an IETF standard, not endorsed by the IETF, and not agreed text of any working group. Revision -04 (54 pp., 2026-12-20) is the v1.4.0 release reading |
+| Wire formats | `PulseHeader128` (rttp) and the AE-128 attestation envelope (iqa) — specified normatively in I-D -05 §7; layout frozen and vector-tested |
+| Trust lease | freshness carried in-band, checked against the verifier's own clock, offline (I-D -05 §6.1; current deployments use 120 seconds) |
+| Sealed records | live lease axis and archived evidence axis kept separate; offline verification while signing-epoch public material is available (I-D -05 §6.5, §8.2.1) |
+| Scoped seal keys | a root seal authority MAY issue a scoped signing capability bound to a closed-set organ role, a subject class or address prefix, a validity window and a root-epoch serial; root retains the root private key, revocation authority and the closed refusal vocabulary (I-D -05 §8.2.1, §8.2.2) |
+| Refusal vocabulary | closed set with grant references (I-D -05 §8.1); fail-closed everywhere, verifiers MUST NOT supply a missing field by assumption |
 | Seal envelope | Ed25519, self-certifying (`AID = SHA-256(public key)`), `ts`/`nonce` inside the signature, 120-second freshness — draft spec, feature-gated |
 
 ---
@@ -68,7 +68,7 @@ Three independent implementations — **sharing no code** — agree byte for byt
 | crates.io | [`iqa-mcp`](https://crates.io/crates/iqa-mcp) | MCP tools over the IQA primitives; v1.0.3 |
 
 Every package ships the vectors and replays them locally: positive URIs, fail-closed rejections, frame vectors, and the envelope check — all offline, no account, no network. As of the **1.4.0** releases the scheme-text reading and published vector references
-are aligned with revision -04 (no wire or vector byte change from 1.3.x); the frozen
+are aligned with revision -04 (no wire or vector byte change from 1.3.x), carried forward without byte change into revision -05; the frozen
 35-vector package corpus and draft-04 family conformance
 (<https://iqa.org/conformance/>) are distinct and complementary. Every 1.4.0 artifact
 is byte-verified at [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages),
@@ -84,7 +84,7 @@ Where an implementation and a specification disagree, **the specification wins**
 - [`Aicent-Stack/azuli`](https://github.com/Aicent-Stack/azuli) — the sealed-records vault: the canonical open verification and credential-directory layer (`azuli.com`), plus an append-only mirror of `ledger/release-attestations.json` and `ledger/blog-seals.json`. Azuli recomputes and publishes credentials; it does not sign, grade or hold root authority. The canonical records live at iqa.org / rttp.com; the vault points at them and never replaces them.
 - [`Aicent-Stack/interchange`](https://github.com/Aicent-Stack/interchange) — field mappings and common formats **co-drafted with external implementers**; one folder per collaboration, no party's brand in any name.
 - [`Aicent-Stack/iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) — IQA attestation primitives as MCP tools: derived intent addressing + AE-128 envelope verification. Offline, fail-closed, stateless.
-- [`Aicent-Stack/compute`](https://github.com/Aicent-Stack/compute) — Aicent Compute, the commercial settlement floor implementing the scoped-key and sealed-record semantics of -04 against real settlement traffic.
+- [`Aicent-Stack/compute`](https://github.com/Aicent-Stack/compute) — Aicent Compute, the commercial settlement floor implementing the scoped-key and sealed-record semantics of -04 (carried forward and clarified in -05) against real settlement traffic.
 
 ### Horizontal layers and live scenarios
 

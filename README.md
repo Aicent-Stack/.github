@@ -10,7 +10,7 @@
 
 **`rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins.** IANA Provisional CRI 27/28.
 
-- **Specification**: [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), Informational / Independent Submission, ISE `Submission Received`. An Internet-Draft is a working document; it is not an IETF standard and carries no IETF endorsement. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot.
+- **Specification**: [`draft-li-rttp-iqa-addressing-05`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-05) (64 pp., 2027-01-01, TXT sha256 `6f73d08dedc2f6918d59723b323049503b316bf193798f500a5640a8b421f19a`), Informational / Independent Submission, ISE `Submission Received`. An Internet-Draft is a working document; it is not an IETF standard and carries no IETF endorsement. Revision -04 (54 pp., 2026-12-20) is the v1.4.0 release reading; revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot. -05 clarifies the shared addressing model, sealed records, scoped seal keys and revoke semantics without any wire or vector byte change (Appendix G).
 - **1.4.0 release (2026-12-28)**: `rttp` and `iqa-org` at 1.4.0 across PyPI, npm
   and crates.io (three registries × two packages, six byte-verified artifacts),
   aligned to draft-04 with no wire or vector byte change; source trees at
