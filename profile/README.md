@@ -4,6 +4,18 @@ GitHub organization of the **RTTP & IQA** protocol line — derived intent addre
 
 Maintained as the standard-parts line of the **RTTP & IQA Organization** (standard-institution name; "Aicent Stack" is the community name for the same work).
 
+## The three-layer shape
+
+This organization builds in one order: **dual pillars first**, **horizontal verification**, then **vertical scenario expansion**. One open specification and one root of trust run through all three layers.
+
+| Layer | What it is | Where to look |
+| :-- | :-- | :-- |
+| 1. Dual pillars first | Two companion URI schemes — `rttp://` for derived intent addressing and `iqa://` for offline-verifiable standing — specified together in one Internet-Draft, implemented three times independently with byte-identical vectors. | [rttp.com](https://rttp.com) · [iqa.org](https://iqa.org) · `draft-li-rttp-iqa-addressing-05` |
+| 2. Horizontal verification | Two parallel, non-signing layers on top of the pillars: **AZULI** (open root verification station and Organ Authorization credential directory) and **ZCMK** (bilateral-anchor clearing evidence). Both recompute from public bytes only; neither signs, grades, or calls back. | [azuli.com](https://azuli.com) · [zcmk.com](https://zcmk.com) |
+| 3. Vertical scenario expansion | Generic `xxx/*` scoped Ed25519 key delegation by root-signed Organ Authorization credentials, extended one declared class of state at a time — compute receipts, robot identity, routing origin, hosting, carbon method, clearing anchors. Every live case is a demonstration sample with its own offline verifier. | [iqa.org/landings/](https://iqa.org/landings/) · [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios) |
+
+The two pillars carry the claim and the standing; the horizontal layers let anyone check the bytes; the vertical scenarios put that same mechanism to work in concrete, verifiable demonstrations. It is the same proof at every layer — no private key, signing host or grading authority is published.
+
 ---
 
 ## The two pillars
@@ -86,17 +98,40 @@ Where an implementation and a specification disagree, **the specification wins**
 - [`Aicent-Stack/iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) — IQA attestation primitives as MCP tools: derived intent addressing + AE-128 envelope verification. Offline, fail-closed, stateless.
 - [`Aicent-Stack/compute`](https://github.com/Aicent-Stack/compute) — Aicent Compute, the commercial settlement floor implementing the scoped-key and sealed-record semantics of -04 (carried forward and clarified in -05) against real settlement traffic.
 
-### Horizontal layers and live scenarios
+## Horizontal verification and vertical scenario expansion
 
-Two parallel horizontal layers sit above the dual pillar: **Azuli** (open verification and credential directory) and **ZCMK** (horizontal bilateral-anchor clearing evidence, `zcmk/*`, with its own independent scoped key and public-material offline verifier at `zcmk.com/seal/verify`). Neither signs on behalf of the other.
+### Layer 2 — horizontal verification: open bytes, no authority
 
-Vertical LIVE scenarios — GTIOT, RPKI, CMTN, tanzuji.org, tanzuji-org, ZCMK and others — are indexed at [iqa.org/landings/](https://iqa.org/landings/), with their sealed public-side demonstration packages at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Every scenario uses its own `xxx/*` scoped credential and publishes an offline verification path; no private key, signing-host code or production signing authority is published.
+Two parallel horizontal layers sit above the dual pillars; both recompute from public bytes only and neither signs on behalf of the other.
 
-### External citations
+**AZULI** ([azuli.com](https://azuli.com/) · [verify](https://azuli.com/verify) · [materials](https://azuli.com/materials/index.json)) is the open root verification station and Organ Authorization credential directory. It publishes the root public key (root fingerprint `f8374788dde0036a`, root epoch `2026-12`) and the root-signed scoped credentials. The public-material verifier recomputes a scoped receipt offline from the exact signed bytes — credential signature, scope and subject gate, scoped-key signature, and derived `iqa://` address — refusing on any failure (fail closed). It holds no private key, never signs, never grades, and never calls back to an issuer; each scene's own verifier remains canonical, and verification never depends on this station being online. The four-step offline verification is specified in -05 §8.2.1, §8.2.2 and §6.5; a sealed record is checked on the evidence axis, separated from the live-lease axis, and is not refused as `evidence_expired` while its key material, validity window and current revocation record hold.
+
+**ZCMK** ([zcmk.com](https://zcmk.com/) · [seal](https://zcmk.com/seal/) · [verify](https://zcmk.com/seal/verify)) is a parallel horizontal layer for bilateral-anchor clearing evidence under its own independent `zcmk/*` scoped key. Two independently published commitment halves derive `event_id = SHA-256(ASCII(h_a + h_b))`, bound by shared `event_id` and mutual canonical digest embedding across the buyer, supplier and clearing records, with a public-material offline verifier. Neither Azuli nor ZCMK is a signing or grading authority over the other.
+
+### Layer 3 — vertical scenario expansion: the base put to work
+
+The mechanism is generic; it is not built for any one industry. Each vertical scenario is one `xxx/*` scoped Ed25519 key delegated by a root-signed Organ Authorization credential under one root epoch and root fingerprint, signing one declared class of canonical bytes. Every live case is a demonstration sample, not an operated business: a sealed receipt proves that declared bytes were signed inside a declared scope and have not been altered — it does not certify a product, a company, a settlement result, or compliance with any regime.
+
+| scenario | status | scope | what is declared | public entry |
+| :-- | :-- | :-- | :-- | :-- |
+| AZULI | LIVE | root directory | public root key, Organ Authorization credentials and one offline verifier | [azuli.com](https://azuli.com/) · [verify](https://azuli.com/verify) · [materials](https://azuli.com/materials/index.json) |
+| Aicent Compute | LIVE | platform receipt | per-task metered inference, including $0 failure receipts | [compute.aicent.com](https://compute.aicent.com/) · [verify](https://compute.aicent.com/verify/) |
+| Carbon footprint | LIVE | `meter/*` | a carbon calculation result signed by a scoped key | [tanzuji.com/Demo/](https://tanzuji.com/Demo/) · [verify](https://demo.tanzuji.com/meter/verify.php) |
+| GTIOT | LIVE | `robot/*` | one machine's dynamic state declaration | [robot.gtiot.com](https://robot.gtiot.com/) · [verify](https://robot.gtiot.com/verify) |
+| iqa-mcp | LIVE | tools | offline attestation primitives as MCP tools | [iqa.org/MCP/](https://iqa.org/MCP/) |
+| RPKI | LIVE | `rpki/*` | a declared route-origin authorization state on a sample prefix | [roa.rpki.com](https://roa.rpki.com/) · [verify](https://roa.rpki.com/verify) |
+| CMTN | LIVE | `cmtn/*` | which organ hosts a tenant's attestations, the boundary and validity | [cmtn.com/seal/](https://cmtn.com/seal/) · [verify](https://cmtn.com/seal/verify) |
+| tanzuji.org | LIVE | `tanzuji-org/*` | the standard reference and method version behind a calculation | [tanzuji.org/seal/](https://tanzuji.org/seal/) · [verify](https://tanzuji.org/seal/verify) |
+| SASCAR | PLANNED | — | sealed evidence for a vehicle state change | [sascar.com](https://sascar.com/) — direction only, no live deployment and no receipt exists yet |
+| ZCMK | LIVE | `zcmk/*` | a clearing anchor whose event label derives from two independently published commitment halves, bound to two scene-side anchored receipts by shared `event_id` and mutual canonical digest embedding | [zcmk.com](https://zcmk.com/) · [seal](https://zcmk.com/seal/) · [verify](https://zcmk.com/seal/verify) |
+
+The full index, including declared directions and boundary wording, is at [iqa.org/landings/](https://iqa.org/landings/), with sealed public-side demonstration packages at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Every scenario uses its own `xxx/*` scoped credential and publishes an offline verification path; no private key, signing-host code or production signing authority is published.
+
+## External citations
 
 Another active individual Internet-Draft, [`draft-marinonimoretto-verification-lease-02`](https://datatracker.ietf.org/doc/html/draft-marinonimoretto-verification-lease-02) (25 December 2026, Informational / Independent), cites `-04` §6.1 and §6.5 with full attribution in its Appendix C and References. It is recorded here as a third-party citation and reading check, not as endorsement, adoption, standardization or joint ownership of either document.
 
-### Sites
+## Sites
 
 **[rttp.com](https://rttp.com)** — RTTP scheme, frame, resolver · **[iqa.org](https://iqa.org)** — IQA envelopes, conformance reports, sealed artifacts, [reviewer brief](https://iqa.org/brief/) · **[azuli.com](https://azuli.com)** — open verification and credential directory · **[zcmk.com](https://zcmk.com)** — horizontal clearing evidence · **[blog.aicent.com](https://blog.aicent.com)** — design notes and readings, bilingual.
 
@@ -116,7 +151,7 @@ Another active individual Internet-Draft, [`draft-marinonimoretto-verification-l
 
 ---
 
-### Live repositories
+## Live repositories
 
 [`rttp`](https://github.com/Aicent-Stack/rttp) (Rust crate) · [`iqa-org`](https://github.com/Aicent-Stack/iqa-org) (Rust crate) · [`conformance`](https://github.com/Aicent-Stack/conformance) · [`azuli`](https://github.com/Aicent-Stack/azuli) · [`compute`](https://github.com/Aicent-Stack/compute) · [`interchange`](https://github.com/Aicent-Stack/interchange) · [`iqa-mcp`](https://github.com/Aicent-Stack/iqa-mcp) · [`aicent-docs`](https://github.com/Aicent-Stack/aicent-docs) (curated article index) · [`manifesto`](https://github.com/Aicent-Stack/manifesto) (founding text, narrative frozen)
 
