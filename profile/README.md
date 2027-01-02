@@ -110,11 +110,10 @@ Two parallel horizontal layers sit above the dual pillars; both recompute from p
 
 ### Layer 3 — vertical scenario expansion: the base put to work
 
-The mechanism is generic; it is not built for any one industry. Each vertical scenario is one `xxx/*` scoped Ed25519 key delegated by a root-signed Organ Authorization credential under one root epoch and root fingerprint, signing one declared class of canonical bytes. Every live case is a demonstration sample, not an operated business: a sealed receipt proves that declared bytes were signed inside a declared scope and have not been altered — it does not certify a product, a company, a settlement result, or compliance with any regime.
+The mechanism is generic; it is not built for any one industry. Each vertical scenario declares a scope under a root-signed Organ Authorization credential (one root epoch and root fingerprint), signing one declared class of canonical bytes with a scoped Ed25519 key. Every live case is a demonstration sample, not an operated business: a sealed receipt proves that declared bytes were signed inside a declared scope and have not been altered — it does not certify a product, a company, a settlement result, or compliance with any regime.
 
 | scenario | status | scope | what is declared | public entry |
 | :-- | :-- | :-- | :-- | :-- |
-| AZULI | LIVE | root directory | public root key, Organ Authorization credentials and one offline verifier | [azuli.com](https://azuli.com/) · [verify](https://azuli.com/verify) · [materials](https://azuli.com/materials/index.json) |
 | Aicent Compute | LIVE | platform receipt | per-task metered inference, including $0 failure receipts | [compute.aicent.com](https://compute.aicent.com/) · [verify](https://compute.aicent.com/verify/) |
 | Carbon footprint | LIVE | `meter/*` | a carbon calculation result signed by a scoped key | [tanzuji.com/Demo/](https://tanzuji.com/Demo/) · [verify](https://demo.tanzuji.com/meter/verify.php) |
 | GTIOT | LIVE | `robot/*` | one machine's dynamic state declaration | [robot.gtiot.com](https://robot.gtiot.com/) · [verify](https://robot.gtiot.com/verify) |
@@ -123,9 +122,8 @@ The mechanism is generic; it is not built for any one industry. Each vertical sc
 | CMTN | LIVE | `cmtn/*` | which organ hosts a tenant's attestations, the boundary and validity | [cmtn.com/seal/](https://cmtn.com/seal/) · [verify](https://cmtn.com/seal/verify) |
 | tanzuji.org | LIVE | `tanzuji-org/*` | the standard reference and method version behind a calculation | [tanzuji.org/seal/](https://tanzuji.org/seal/) · [verify](https://tanzuji.org/seal/verify) |
 | SASCAR | PLANNED | — | sealed evidence for a vehicle state change | [sascar.com](https://sascar.com/) — direction only, no live deployment and no receipt exists yet |
-| ZCMK | LIVE | `zcmk/*` | a clearing anchor whose event label derives from two independently published commitment halves, bound to two scene-side anchored receipts by shared `event_id` and mutual canonical digest embedding | [zcmk.com](https://zcmk.com/) · [seal](https://zcmk.com/seal/) · [verify](https://zcmk.com/seal/verify) |
 
-The full index, including declared directions and boundary wording, is at [iqa.org/landings/](https://iqa.org/landings/), with sealed public-side demonstration packages at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Every scenario uses its own `xxx/*` scoped credential and publishes an offline verification path; no private key, signing-host code or production signing authority is published.
+The full index, including declared directions and boundary wording, is at [iqa.org/landings/](https://iqa.org/landings/), with sealed public-side demonstration packages at [iqa.org/downloads/#scenarios](https://iqa.org/downloads/#scenarios). Each scenario publishes an offline verification path for its declared scope; no private key, signing-host code or production signing authority is published.
 
 ## External citations
 
